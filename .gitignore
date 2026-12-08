@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.env
+.env.*
+!.env.example
+Credentials/
+research/
+pages_examples/
+*.zip
+*.tar.gz
+node_modules/

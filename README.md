@@ -2,6 +2,14 @@
 
 Статическая страница без зависимостей. Готовые файлы находятся в `dist/`.
 
+## Публикация
+
+Репозиторий: https://github.com/formula-agency/apartment-selections
+
+Сайт: https://formula-agency.github.io/apartment-selections/
+
+Изменения в ветке `main` автоматически публикуются через GitHub Actions. Workflow `.github/workflows/deploy-pages.yml` отправляет на GitHub Pages только содержимое `dist/`.
+
 Запуск из этой папки:
 
 ```powershell
