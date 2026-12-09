@@ -1,5 +1,6 @@
 const content = document.querySelector('#content');
 const gallery = document.querySelector('#gallery');
+const photoURL = path => `${path}${path.includes('?') ? '&' : '?'}v=20261209-retouch-2`;
 const format = new Intl.NumberFormat('ru-RU');
 let apartments = [], activePhotos = [], activeIndex = 0;
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -13,7 +14,7 @@ function agent() {
   return `<aside class="sidebar"><section class="agent" aria-label="Ваш специалист"><div class="agent-label">С вами на каждом шаге</div><img class="agent-avatar" src="assets/agent.jpg" alt="Ваш агент" width="60" height="60"><h2>Ваш агент</h2><div class="agent-name">Борисова Галина Николаевна</div><p>Расскажу о квартирах, отвечу на вопросы и договорюсь о просмотре в удобное для вас время.</p><a class="agent-phone" href="tel:+79324075805">+7 (932) 407-58-05</a><a class="btn" href="tel:+79324075805">Позвонить агенту</a><div class="agent-footnote">Обсудим вашу будущую квартиру</div></section><div class="help-note"><strong>Покупка с заботой о вас</strong>От первого просмотра до ключей от вашей квартиры.</div></aside>`;
 }
 function card(a) {
-  const image = a.photos?.length ? `<button class="photo-button" data-gallery="${a.id}" aria-label="Смотреть фотографии: ${escapeHTML(title(a))}"><img src="${a.photos[0]}" alt="${escapeHTML(title(a))}, ${escapeHTML(a.address)}" loading="lazy"><span class="photo-count">${camera} ${a.photos.length} фото</span></button>` : `<a href="${pathFor(a)}" target="_blank" rel="noopener" aria-label="Открыть карточку: ${escapeHTML(title(a))}">${placeholder()}</a>`;
+  const image = a.photos?.length ? `<button class="photo-button" data-gallery="${a.id}" aria-label="Смотреть фотографии: ${escapeHTML(title(a))}"><img src="${photoURL(a.photos[0])}" alt="${escapeHTML(title(a))}, ${escapeHTML(a.address)}" loading="lazy"><span class="photo-count">${camera} ${a.photos.length} фото</span></button>` : `<a href="${pathFor(a)}" target="_blank" rel="noopener" aria-label="Открыть карточку: ${escapeHTML(title(a))}">${placeholder()}</a>`;
   return `<article class="card">${image}<div class="card-body"><div class="card-meta"><span>Тюмень</span></div><a class="card-link" href="${pathFor(a)}" target="_blank" rel="noopener"><h3>${escapeHTML(title(a))}</h3><div class="address">${escapeHTML(a.address || 'Адрес уточняется')}</div>${a.district ? `<div class="district">${escapeHTML(a.district)}</div>` : ''}</a>${a.floor ? `<div class="facts">${a.floor} из ${a.floors} этажей${a.year ? ` · Дом ${a.year} года` : ''}</div>` : ''}<div class="card-bottom"><div><div class="price ${a.price ? '' : 'unknown'}">${price(a)}</div>${a.price ? `<div class="per-meter">${format.format(Math.round(a.price / a.area))} ₽/м²</div>` : ''}</div><a class="open-card" href="${pathFor(a)}" target="_blank" rel="noopener">Открыть карточку</a></div></div></article>`;
 }
 function renderList() {
@@ -28,12 +29,12 @@ function renderDetail(a) {
   document.title = `${title(a)} — Формула`;
   document.querySelector('#crumb').innerHTML = '<a href="./">Ваша подборка</a>';
   const images = a.photos || [];
-  content.innerHTML = `<a href="./" class="back">Вернуться к подборке</a><section class="detail-heading"><div><h1>${escapeHTML(title(a))}</h1><div class="address">${escapeHTML(a.address ? `Тюмень, ${a.address}` : 'Тюмень · Адрес уточняется')}</div>${a.district ? `<div class="district">${escapeHTML(a.district)}</div>` : ''}</div><div><div class="price ${a.price ? '' : 'unknown'}">${price(a)}</div>${a.price ? `<div class="per-meter">${format.format(Math.round(a.price / a.area))} ₽/м²</div>` : ''}</div></section><div class="detail-layout"><section>${images.length ? `<button class="photo-button detail-cover" data-gallery="${a.id}" aria-label="Открыть галерею фотографий"><img src="${images[0]}" alt="${escapeHTML(title(a))}"><span class="photo-count">${camera} ${images.length} фото</span></button><div class="detail-thumbs">${images.map((src,i) => `<button data-gallery="${a.id}" data-photo="${i}" aria-label="Открыть фото ${i+1}"><img src="${src}" alt="Фото ${i+1}" loading="lazy"></button>`).join('')}</div>` : `<div class="detail-missing"><h2>Фотографии скоро появятся</h2></div>`}${a.area ? `<dl class="detail-facts"><div><dt>Общая площадь</dt><dd>${String(a.area).replace('.', ',')} м²</dd></div><div><dt>Комнаты</dt><dd>${a.rooms}</dd></div><div><dt>Этаж</dt><dd>${a.floor} из ${a.floors}</dd></div>${a.year ? `<div><dt>Год постройки</dt><dd>${a.year}</dd></div>` : ''}</dl>` : ''}${a.description ? `<div class="detail-description"><h2>О квартире</h2><p>${escapeHTML(a.description)}</p></div>` : ''}<p class="detail-source">Объект № ${escapeHTML(a.id)}${a.price ? ' · Данные на 8 декабря 2026 года' : ''}. Стоимость и наличие уточняйте у вашего агента.</p></section>${agent()}</div>`;
+  content.innerHTML = `<a href="./" class="back">Вернуться к подборке</a><section class="detail-heading"><div><h1>${escapeHTML(title(a))}</h1><div class="address">${escapeHTML(a.address ? `Тюмень, ${a.address}` : 'Тюмень · Адрес уточняется')}</div>${a.district ? `<div class="district">${escapeHTML(a.district)}</div>` : ''}</div><div><div class="price ${a.price ? '' : 'unknown'}">${price(a)}</div>${a.price ? `<div class="per-meter">${format.format(Math.round(a.price / a.area))} ₽/м²</div>` : ''}</div></section><div class="detail-layout"><section>${images.length ? `<button class="photo-button detail-cover" data-gallery="${a.id}" aria-label="Открыть галерею фотографий"><img src="${photoURL(images[0])}" alt="${escapeHTML(title(a))}"><span class="photo-count">${camera} ${images.length} фото</span></button><div class="detail-thumbs">${images.map((src,i) => `<button data-gallery="${a.id}" data-photo="${i}" aria-label="Открыть фото ${i+1}"><img src="${photoURL(src)}" alt="Фото ${i+1}" loading="lazy"></button>`).join('')}</div>` : `<div class="detail-missing"><h2>Фотографии скоро появятся</h2></div>`}${a.area ? `<dl class="detail-facts"><div><dt>Общая площадь</dt><dd>${String(a.area).replace('.', ',')} м²</dd></div><div><dt>Комнаты</dt><dd>${a.rooms}</dd></div><div><dt>Этаж</dt><dd>${a.floor} из ${a.floors}</dd></div>${a.year ? `<div><dt>Год постройки</dt><dd>${a.year}</dd></div>` : ''}</dl>` : ''}${a.description ? `<div class="detail-description"><h2>О квартире</h2><p>${escapeHTML(a.description)}</p></div>` : ''}<p class="detail-source">Объект № ${escapeHTML(a.id)}${a.price ? ' · Данные на 8 декабря 2026 года' : ''}. Стоимость и наличие уточняйте у вашего агента.</p></section>${agent()}</div>`;
 }
 function showPhoto(index) {
   activeIndex = (index + activePhotos.length) % activePhotos.length;
   const image = document.querySelector('#gallery-photo');
-  image.src = activePhotos[activeIndex]; image.alt = `Фотография квартиры ${activeIndex+1} из ${activePhotos.length}`;
+  image.src = photoURL(activePhotos[activeIndex]); image.alt = `Фотография квартиры ${activeIndex+1} из ${activePhotos.length}`;
   document.querySelector('#photo-counter').textContent = `${activeIndex+1} / ${activePhotos.length}`;
   document.querySelectorAll('#thumbnails button').forEach((b,i) => b.setAttribute('aria-current', String(i === activeIndex)));
   document.querySelector(`#thumbnails button[data-index="${activeIndex}"]`)?.scrollIntoView({block:'nearest',inline:'nearest'});
@@ -45,7 +46,7 @@ content.addEventListener('click', e => {
   if (!a?.photos?.length) return;
   activePhotos = a.photos;
   document.querySelector('#gallery-title').textContent = title(a);
-  document.querySelector('#thumbnails').innerHTML = activePhotos.map((src,i) => `<button data-index="${i}" aria-label="Фото ${i+1}"><img src="${src}" alt="" loading="lazy"></button>`).join('');
+  document.querySelector('#thumbnails').innerHTML = activePhotos.map((src,i) => `<button data-index="${i}" aria-label="Фото ${i+1}"><img src="${photoURL(src)}" alt="" loading="lazy"></button>`).join('');
   gallery.showModal(); showPhoto(Number(trigger.dataset.photo || 0));
 });
 document.querySelector('#thumbnails').addEventListener('click', e => {const button=e.target.closest('[data-index]');if(button)showPhoto(Number(button.dataset.index));});
@@ -56,7 +57,7 @@ document.addEventListener('keydown',e=>{if(gallery.open){if(e.key==='ArrowLeft')
 let touchStart = null;
 document.querySelector('#gallery-photo').addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX;},{passive:true});
 document.querySelector('#gallery-photo').addEventListener('touchend',e=>{if(touchStart!==null){const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>50)showPhoto(activeIndex+(delta<0?1:-1));touchStart=null;}},{passive:true});
-fetch('apartments.json?v=2').then(r=>{if(!r.ok)throw Error('load');return r.json();}).then(data=>{
+fetch('apartments.json?v=20261209-retouch-2').then(r=>{if(!r.ok)throw Error('load');return r.json();}).then(data=>{
   apartments=data;
   const id=new URLSearchParams(location.search).get('apartment');
   const selected=apartments.find(a=>a.id===id);

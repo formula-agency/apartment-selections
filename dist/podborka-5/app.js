@@ -1,6 +1,6 @@
 const content = document.querySelector('#content');
 const gallery = document.querySelector('#gallery');
-const photoURL = path => `${path}${path.includes('?') ? '&' : '?'}v=20261209-retouch-1`;
+const photoURL = path => `${path}${path.includes('?') ? '&' : '?'}v=20261209-retouch-2`;
 const format = new Intl.NumberFormat('ru-RU');
 let apartments = [], activePhotos = [], activeIndex = 0;
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -57,7 +57,7 @@ document.addEventListener('keydown',e=>{if(gallery.open){if(e.key==='ArrowLeft')
 let touchStart = null;
 document.querySelector('#gallery-photo').addEventListener('touchstart',e=>{touchStart=e.changedTouches[0].clientX;},{passive:true});
 document.querySelector('#gallery-photo').addEventListener('touchend',e=>{if(touchStart!==null){const delta=e.changedTouches[0].clientX-touchStart;if(Math.abs(delta)>50)showPhoto(activeIndex+(delta<0?1:-1));touchStart=null;}},{passive:true});
-fetch('apartments.json?v=1').then(r=>{if(!r.ok)throw Error('load');return r.json();}).then(data=>{
+fetch('apartments.json?v=20261209-retouch-2').then(r=>{if(!r.ok)throw Error('load');return r.json();}).then(data=>{
   apartments=data;
   const id=new URLSearchParams(location.search).get('apartment');
   const selected=apartments.find(a=>a.id===id);
