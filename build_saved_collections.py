@@ -144,34 +144,35 @@ def write_page(dest, items):
     (dest/'app.js').write_text(app,encoding='utf-8')
     (dest/'apartments.json').write_text(json.dumps(items,ensure_ascii=False,indent=2),encoding='utf-8')
 
-collections = []
-for folder_name, slug, order in CONFIG:
-    dest = PROJECT/'dist'/slug
-    dest.mkdir(exist_ok=True)
-    (dest/'photos').mkdir(exist_ok=True)
-    found = {}
-    for page in (SOURCES/folder_name).glob('*.html'):
-        text = page.read_text(encoding='utf-8')
-        if re.search(r'"offerData"\s*:',text):
-            item = parse_cian(page,text,dest)
-        elif '{"_object_id"' in text:
-            item = parse_etagi(page,text,dest)
-        elif 'window.__staticRouterHydrationData = JSON.parse' in text:
-            item = parse_avito(page,text,dest)
-        else:
-            raise ValueError(f'Unsupported saved page: {page.name}')
-        assert item['id'] not in found, 'Repeated source ID in saved folder'
-        found[item['id']] = item
-    assert set(order)==set(found), f'Source IDs do not match request: {set(order)^set(found)}'
-    items = [found[listing_id] for listing_id in order]
-    collections.append((dest,items))
-    print(slug,len(items),'cards',sum(len(a['photos']) for a in items),'images',flush=True)
+if __name__ == "__main__":
+    collections = []
+    for folder_name, slug, order in CONFIG:
+        dest = PROJECT/'dist'/slug
+        dest.mkdir(exist_ok=True)
+        (dest/'photos').mkdir(exist_ok=True)
+        found = {}
+        for page in (SOURCES/folder_name).glob('*.html'):
+            text = page.read_text(encoding='utf-8')
+            if re.search(r'"offerData"\s*:',text):
+                item = parse_cian(page,text,dest)
+            elif '{"_object_id"' in text:
+                item = parse_etagi(page,text,dest)
+            elif 'window.__staticRouterHydrationData = JSON.parse' in text:
+                item = parse_avito(page,text,dest)
+            else:
+                raise ValueError(f'Unsupported saved page: {page.name}')
+            assert item['id'] not in found, 'Repeated source ID in saved folder'
+            found[item['id']] = item
+        assert set(order)==set(found), f'Source IDs do not match request: {set(order)^set(found)}'
+        items = [found[listing_id] for listing_id in order]
+        collections.append((dest,items))
+        print(slug,len(items),'cards',sum(len(a['photos']) for a in items),'images',flush=True)
 
-with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
-    failures = [r for r in pool.map(prepare_photo,JOBS) if r]
-if failures:
-    print(json.dumps(failures,ensure_ascii=False))
-    raise SystemExit('Some listing photos could not be imported')
-for dest,items in collections:
-    write_page(dest,items)
-print('Built both independent collections. Existing collections were not edited.')
+    with concurrent.futures.ThreadPoolExecutor(max_workers=10) as pool:
+        failures = [r for r in pool.map(prepare_photo,JOBS) if r]
+    if failures:
+        print(json.dumps(failures,ensure_ascii=False))
+        raise SystemExit('Some listing photos could not be imported')
+    for dest,items in collections:
+        write_page(dest,items)
+    print('Built both independent collections. Existing collections were not edited.')
